@@ -1,7 +1,6 @@
 {
   "name": "A minha escala · NS Gondomar",
   "short_name": "Escala NS",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f2f5f9",
