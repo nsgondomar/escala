@@ -6,30 +6,51 @@
 <meta name="theme-color" content="#1e4a7a">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escala NS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>A minha escala · NS Gondomar</title>
 <style>
   html, body { margin: 0; height: 100%; background: #f2f5f9; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .msg { font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #18212d; display: grid; place-items: center; min-height: 90vh; padding: 0 16px; }
+  .msg, .a { font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #18212d; }
+  .msg { display: grid; place-items: center; min-height: 90vh; padding: 0 16px; }
   .msg div { background: #fff; border-radius: 14px; padding: 22px; max-width: 340px; box-shadow: 0 1px 3px rgba(0,0,0,.1); text-align: center; }
-  .a { position: fixed; inset: 0; display: grid; place-items: center; font: 15px -apple-system, "Segoe UI", Roboto, sans-serif; color: #5b6878; }
+  .a { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; color: #5b6878; z-index: 1; pointer-events: none; }
+  .a button { pointer-events: auto; margin-top: 10px; font: inherit; font-weight: 600; color: #fff; background: #1e4a7a; border: 0; border-radius: 10px; padding: 10px 16px; }
 </style>
 </head>
 <body>
-<div class="a" id="a">A abrir a tua escala…</div>
+<div class="a" id="a"><div>A abrir a tua escala…</div></div>
 <script>
   // Página de entrada: lê o código do link pessoal e mostra a página do nadador (Apps Script) cá dentro.
+  // O código fica guardado neste telemóvel, para o atalho do ecrã principal abrir sempre a escala certa.
   var APP = 'https://script.google.com/macros/s/AKfycbwpfkiMD1jJa8Uyr9hTrf_xfDG_1bMEPSFS5qqX0Ag8oMGGYqqokdaeax4b2oJhlepq/exec';
+  var OK = /^[A-Za-z0-9]{6,32}$/;
   var ns = (new URLSearchParams(location.search).get('ns') || '').trim();
-  if (!/^[A-Za-z0-9]{6,32}$/.test(ns)) {
+  try {
+    if (OK.test(ns)) localStorage.setItem('escala_ns', ns);
+    else if (!ns) ns = localStorage.getItem('escala_ns') || '';
+  } catch (e) {}
+  if (!OK.test(ns)) {
     document.body.innerHTML = '<div class="msg"><div><b>Escala NS · Gondomar</b><p>Este link não está completo. Pede ao coordenador o teu link pessoal.</p></div></div>';
   } else {
+    if (!new URLSearchParams(location.search).get('ns')) try { history.replaceState(null, '', '?ns=' + ns); } catch (e) {}
+    var aviso = document.getElementById('a'), carregou = false;
     var f = document.createElement('iframe');
     f.src = APP + '?ns=' + encodeURIComponent(ns);
     f.title = 'A minha escala';
     f.setAttribute('allow', 'clipboard-write');
-    f.onload = function () { var a = document.getElementById('a'); if (a) a.remove(); };
+    f.onload = function () { carregou = true; if (aviso) aviso.remove(); };
     document.body.appendChild(f);
+    setTimeout(function () {
+      if (carregou || !aviso) return;
+      aviso.innerHTML = '<div>Está a demorar mais do que o normal.<br>Confirma que tens internet.<br><button onclick="location.reload()">Tentar outra vez</button></div>';
+    }, 15000);
   }
 </script>
 </body>
