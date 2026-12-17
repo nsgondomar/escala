@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e4a7a">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>A minha escala · NS Gondomar</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f2f5f9; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .msg { font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #18212d; display: grid; place-items: center; min-height: 90vh; padding: 0 16px; }
+  .msg div { background: #fff; border-radius: 14px; padding: 22px; max-width: 340px; box-shadow: 0 1px 3px rgba(0,0,0,.1); text-align: center; }
+  .a { position: fixed; inset: 0; display: grid; place-items: center; font: 15px -apple-system, "Segoe UI", Roboto, sans-serif; color: #5b6878; }
+</style>
+</head>
+<body>
+<div class="a" id="a">A abrir a tua escala…</div>
+<script>
+  // Página de entrada: lê o código do link pessoal e mostra a página do nadador (Apps Script) cá dentro.
+  var APP = 'https://script.google.com/macros/s/AKfycbwpfkiMD1jJa8Uyr9hTrf_xfDG_1bMEPSFS5qqX0Ag8oMGGYqqokdaeax4b2oJhlepq/exec';
+  var ns = (new URLSearchParams(location.search).get('ns') || '').trim();
+  if (!/^[A-Za-z0-9]{6,32}$/.test(ns)) {
+    document.body.innerHTML = '<div class="msg"><div><b>Escala NS · Gondomar</b><p>Este link não está completo. Pede ao coordenador o teu link pessoal.</p></div></div>';
+  } else {
+    var f = document.createElement('iframe');
+    f.src = APP + '?ns=' + encodeURIComponent(ns);
+    f.title = 'A minha escala';
+    f.setAttribute('allow', 'clipboard-write');
+    f.onload = function () { var a = document.getElementById('a'); if (a) a.remove(); };
+    document.body.appendChild(f);
+  }
+</script>
+</body>
+</html>
