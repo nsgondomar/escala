@@ -22,10 +22,27 @@
   .msg div { background: #fff; border-radius: 14px; padding: 22px; max-width: 340px; box-shadow: 0 1px 3px rgba(0,0,0,.1); text-align: center; }
   .a { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; color: #5b6878; z-index: 1; pointer-events: none; }
   .a button { pointer-events: auto; margin-top: 10px; font: inherit; font-weight: 600; color: #fff; background: #1e4a7a; border: 0; border-radius: 10px; padding: 10px 16px; }
+  /* convite para instalar (fora da página da escala, por baixo) */
+  .inst { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: none; align-items: center; gap: 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #1e4a7a; color: #fff;
+    font: 14px/1.35 -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 -2px 10px rgba(0,0,0,.18); }
+  .inst.ver { display: flex; }
+  .inst img { width: 36px; height: 36px; border-radius: 8px; flex: none; }
+  .inst .tx { flex: 1; min-width: 0; }
+  .inst b { display: block; font-size: 15px; }
+  .inst .ok { flex: none; font: inherit; font-weight: 700; color: #1e4a7a; background: #fff; border: 0; border-radius: 9px; padding: 9px 14px; }
+  .inst .fx { flex: none; font: inherit; color: #fff; background: none; border: 0; padding: 8px 4px; opacity: .85; }
+  .inst svg { vertical-align: -3px; }
 </style>
 </head>
 <body>
 <div class="a" id="a"><div>A abrir a tua escala…</div></div>
+<div class="inst" id="inst" role="dialog" aria-label="Instalar a escala">
+  <img src="icon-192.png" alt="">
+  <div class="tx" id="instTx"></div>
+  <button class="ok" id="instOk" hidden>Instalar</button>
+  <button class="fx" id="instFx" aria-label="Agora não">Agora não</button>
+</div>
 <script>
   // Página de entrada: lê o código do link pessoal e mostra a página do nadador (Apps Script) cá dentro.
   // O código fica guardado neste telemóvel, para o atalho do ecrã principal abrir sempre a escala certa.
@@ -51,6 +68,37 @@
       if (carregou || !aviso) return;
       aviso.innerHTML = '<div>Está a demorar mais do que o normal.<br>Confirma que tens internet.<br><button onclick="location.reload()">Tentar outra vez</button></div>';
     }, 15000);
+    convite();
+  }
+
+  // ---- convite para instalar no telemóvel ----
+  function convite() {
+    var ua = navigator.userAgent || '', caixa = document.getElementById('inst'), tx = document.getElementById('instTx'),
+        ok = document.getElementById('instOk'), fx = document.getElementById('instFx'), pedido = null;
+    var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var telemovel = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var dentroDeApp = /FBAN|FBAV|Instagram|Line\/|GSA\//i.test(ua);
+    var adiado = 0; try { adiado = +localStorage.getItem('escala_inst_nao') || 0; } catch (e) {}
+    if (instalada || !telemovel || Date.now() - adiado < 30 * 864e5) return;
+    var mostrar = function (html, comBotao) {
+      tx.innerHTML = html; ok.hidden = !comBotao; caixa.classList.add('ver');
+      if (f) f.style.height = 'calc(100% - ' + caixa.offsetHeight + 'px)';
+    };
+    var esconder = function () { caixa.classList.remove('ver'); if (f) f.style.height = '100%'; };
+    fx.onclick = function () { try { localStorage.setItem('escala_inst_nao', String(Date.now())); } catch (e) {} esconder(); };
+    window.addEventListener('beforeinstallprompt', function (e) {       // Android (Chrome, Brave, Samsung…)
+      e.preventDefault(); pedido = e;
+      setTimeout(function () { mostrar('<b>Instala a tua escala</b>Fica no telemóvel como uma app.', true); }, 1500);
+    });
+    ok.onclick = function () {
+      if (!pedido) return; pedido.prompt();
+      (pedido.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === 'accepted') esconder(); pedido = null; });
+    };
+    window.addEventListener('appinstalled', esconder);
+    var partilhar = '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v11M4 5l4-4 4 4M3 8H1v9h14V8h-2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (dentroDeApp) setTimeout(function () { mostrar('<b>Abre no ' + (ios ? 'Safari' : 'Chrome') + '</b>Toca nos 3 pontos e escolhe "Abrir no browser" para poderes instalar.', false); }, 1500);
+    else if (ios) setTimeout(function () { mostrar('<b>Põe a escala no ecrã principal</b>Toca em ' + partilhar + ' (Partilhar) e depois em "Adicionar ao ecrã principal".', false); }, 1500);
   }
 </script>
 </body>
