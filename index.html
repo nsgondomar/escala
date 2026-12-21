@@ -88,10 +88,11 @@
     f.onload = function () { carregou = true; if (aviso) aviso.remove(); };
     document.body.appendChild(f);
     setTimeout(function () {
-      if (recebeu) return;
-      if (semRede()) return;                       // sem resposta da escala: mostra a guardada, se houver
-      if (carregou || !aviso) return;
-      aviso.innerHTML = '<div>Está a demorar mais do que o normal.<br>Confirma que tens internet.<br><button onclick="location.reload()">Tentar outra vez</button></div>';
+      if (recebeu || carregou || !aviso) return;
+      if (navigator.onLine === false && semRede()) return;   // sem internet: mostra logo a escala guardada
+      var temGuardada = false; try { temGuardada = !!localStorage.getItem(CHAVE); } catch (x) {}
+      aviso.innerHTML = '<div>Está a demorar mais do que o normal.<br>Confirma que tens internet.<br><button onclick="location.reload()">Tentar outra vez</button>' +
+        (temGuardada ? '<br><button onclick="semRede()" style="background:#fff;color:#1e4a7a;border:1px solid #1e4a7a">Ver a escala guardada</button>' : '') + '</div>';
     }, 15000);
     convite(); registarSW();
     }
