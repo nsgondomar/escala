@@ -58,7 +58,8 @@
 <script>
   // Página de entrada: lê o código do link pessoal e mostra a página do nadador (Apps Script) cá dentro.
   // O código fica guardado neste telemóvel, para o atalho do ecrã principal abrir sempre a escala certa.
-  var APP = 'https://script.google.com/macros/s/AKfycbwpfkiMD1jJa8Uyr9hTrf_xfDG_1bMEPSFS5qqX0Ag8oMGGYqqokdaeax4b2oJhlepq/exec';
+  var APP = 'https://script.google.com/a/~/macros/s/AKfycbwpfkiMD1jJa8Uyr9hTrf_xfDG_1bMEPSFS5qqX0Ag8oMGGYqqokdaeax4b2oJhlepq/exec';
+  // O "/a/~/" e o "credentialless" (mais abaixo) evitam o erro da Google em quem tem várias contas no mesmo navegador.
   var OK = /^[A-Za-z0-9]{6,32}$/;
   var ns = (new URLSearchParams(location.search).get('ns') || '').trim();
   try {
@@ -82,6 +83,7 @@
     if (navigator.onLine === false && semRede()) { convite(); registarSW(); }
     else {
     var f = document.createElement('iframe');
+    f.credentialless = true;                                        // tem de vir antes do src
     f.src = APP + '?ns=' + encodeURIComponent(ns);
     f.title = 'A minha escala';
     f.setAttribute('allow', 'clipboard-write');
